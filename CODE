@@ -1,0 +1,773 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>Gargantua - Agujero Negro con Anillo de Fotones y Espiral Áurea</title>
+<style>
+  body { margin: 0; overflow: hidden; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #000; }
+  
+  .controls {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    background: rgba(10, 15, 20, 0.85);
+    backdrop-filter: blur(12px);
+    padding: 15px;
+    border-radius: 12px;
+    color: #ffaa66;
+    font-size: 12px;
+    width: 240px;
+    z-index: 100;
+    pointer-events: auto;
+    border: 1px solid #ff6b3544;
+    box-shadow: 0 0 30px rgba(0,0,0,0.8);
+  }
+  .controls label { display: block; margin-top: 10px; color: #ccc; }
+  input[type="range"] { width: 100%; cursor: pointer; accent-color: #ffaa66; margin-top: 5px; }
+  .checkbox-container { display: flex; align-items: center; justify-content: space-between; margin-top: 10px; color: #ccc;}
+  input[type="checkbox"] { cursor: pointer; accent-color: #ffaa66; transform: scale(1.2); }
+  
+  button {
+    background: linear-gradient(135deg, #ff6b35, #ff8844);
+    border: none;
+    color: #111;
+    padding: 10px 12px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: bold;
+    margin-top: 15px;
+    width: 100%;
+    transition: all 0.2s;
+  }
+  button:hover { background: #ffaa66; box-shadow: 0 0 15px #ffaa66; }
+  button:active { transform: scale(0.95); }
+  h3 { margin: 0 0 10px 0; font-size: 14px; text-transform: uppercase; letter-spacing: 2px; color: #fff; }
+  
+  #info-panel {
+    position: fixed;
+    top: 20px;
+    left: 20px;
+    width: 300px;
+    background: rgba(5, 10, 15, 0.8);
+    backdrop-filter: blur(8px);
+    border-left: 4px solid #44aaff;
+    border-radius: 8px;
+    padding: 15px;
+    color: #ddd;
+    z-index: 100;
+    font-size: 13px;
+    line-height: 1.5;
+    box-shadow: 0 0 20px rgba(0,0,0,0.7);
+    transition: transform 0.3s ease, opacity 0.3s ease;
+  }
+  #info-panel h2 { margin: 0 0 10px 0; color: #44aaff; font-size: 16px; letter-spacing: 1px; text-transform: uppercase; }
+  .concept { margin-bottom: 12px; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 8px; }
+  .concept b { color: #ffaa66; display: block; margin-bottom: 3px; font-size: 14px;}
+  
+  #closeInfoBtn { position: absolute; top: 10px; right: 10px; background: none; border: none; color: #fff; cursor: pointer; width: auto; margin: 0; padding: 5px; font-size: 16px; box-shadow: none; }
+  #closeInfoBtn:hover { color: #ffaa66; background: none; box-shadow: none; }
+  
+  #showInfoBtn {
+    position: fixed;
+    top: 20px;
+    left: 20px;
+    background: rgba(5, 10, 15, 0.8);
+    border: 1px solid #44aaff;
+    color: #44aaff;
+    padding: 8px 15px;
+    border-radius: 6px;
+    cursor: pointer;
+    z-index: 99;
+    display: none;
+    font-weight: bold;
+    backdrop-filter: blur(8px);
+    width: auto;
+    margin: 0;
+  }
+  #showInfoBtn:hover { background: rgba(68, 170, 255, 0.2); }
+
+  .status {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    background: rgba(0,0,0,0.8);
+    padding: 8px 15px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-family: monospace;
+    pointer-events: none;
+    z-index: 100;
+    color: #fff;
+    border-right: 3px solid #ff6b35;
+  }
+</style>
+</head>
+<body>
+
+<button id="showInfoBtn">ℹ️ Mostrar Info</button>
+
+<div id="info-panel">
+  <button id="closeInfoBtn">✖</button>
+  <h2>Datos del Sistema</h2>
+  <div class="concept">
+    <b>Singularidad y Horizonte</b>
+    Centro oscuro. Gravedad infinita. La luz no puede escapar.
+  </div>
+  <div class="concept">
+    <b>Anillo de Fotones</b>
+    Líneas naranjas girando a velocidad extrema. Luz atrapada orbitando el horizonte.
+  </div>
+  <div class="concept">
+    <b>Disco de Acreción</b>
+    Gas incandescente a millones de grados. Fricción genera calor y brillo extremos.
+  </div>
+  <div class="concept">
+    <b>Destellos de Luz</b>
+    Dilatación temporal y eyecciones de energía. El espacio-tiempo se distorsiona.
+  </div>
+  <div class="concept">
+    <b>Espaguetización Áurea</b>
+    Planetas caen en espiral logarítmica (proporción áurea), estirándose hasta ser absorbidos.
+  </div>
+</div>
+
+<div class="controls">
+  <h3>⚫ Espacio-Tiempo</h3>
+  <label>Masa (curvatura)</label>
+  <input type="range" id="mass" min="1.0" max="6.0" step="0.1" value="4.5">
+  <label>Brillo térmico (Gases)</label>
+  <input type="range" id="brightness" min="0.5" max="5.0" step="0.1" value="4.2">
+  <label>Visibilidad malla espacial</label>
+  <input type="range" id="gridVis" min="0" max="1" step="0.01" value="0.5">
+  <div class="checkbox-container">
+    <span>Viaje Espacial</span>
+    <input type="checkbox" id="travelToggle" checked>
+  </div>
+  <button id="addPlanet">➕ AÑADIR PLANETA</button>
+</div>
+<div class="status" id="statusMsg">🌀 Sistema estable | 0 planetas</div>
+
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://unpkg.com/three@0.128.0/build/three.module.js",
+    "three/addons/": "https://unpkg.com/three@0.128.0/examples/jsm/"
+  }
+}
+</script>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+
+// --- setup ---
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x000000);
+scene.fog = new THREE.FogExp2(0x000000, 0.0002);
+
+const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 2000);
+camera.position.set(38, 10, 48);
+
+const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.setPixelRatio(window.devicePixelRatio);
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.5;
+document.body.appendChild(renderer.domElement);
+
+const renderPass = new RenderPass(scene, camera);
+const bloomPass = new UnrealBloomPass(new THREE.Vector2(window.innerWidth, window.innerHeight), 4.2, 0.6, 0.9);
+const composer = new EffectComposer(renderer);
+composer.addPass(renderPass);
+composer.addPass(bloomPass);
+
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+controls.dampingFactor = 0.05;
+controls.maxDistance = 200;
+controls.minDistance = 15;
+
+const clock = new THREE.Clock();
+
+let blackHoleGroup, blackHoleCore, accretionDisk, gravityGrid, starField;
+let photonRingPoints;  // anillo de fotones (partículas naranjas)
+let flashInterval;     // intervalo de destellos
+let planets = [];
+let currentMass = 4.5;
+let planetCounter = 0;
+let isTraveling = true;
+let originalBloomStrength = 4.2;
+
+// --- SHADER DISCO DE ACRECIÓN (MUY BRILLANTE) ---
+const vertexShaderDisk = `
+  uniform float uTime;
+  uniform float uMass;
+  uniform float uNoise;
+  attribute float aRadius;
+  attribute float aAngle;
+  attribute float aZone;
+  attribute float aSpeed;
+  varying vec3 vColor;
+  varying float vAlpha;
+  
+  float hash(float n) { return fract(sin(n) * 43758.5453); }
+  
+  void main() {
+    float RS = uMass * 2.6;
+    float radius = aRadius;
+    float kepler = 1.3 / sqrt(max(radius * 0.12, 0.3));
+    float angle = aAngle + uTime * kepler * aSpeed;
+    
+    float turb = sin(angle * 6.0 + uTime * 2.5) * cos(radius * 1.3) * uNoise * 0.25;
+    float rMod = radius + turb;
+    
+    vec3 pos = vec3(cos(angle) * rMod, 0.0, sin(angle) * rMod);
+    float dist = length(pos.xz);
+    float warp = pow(RS / max(dist, 0.8), 1.9) * uMass * 1.4;
+    float viewAng = atan(pos.z, pos.x);
+    pos.y += sin(viewAng * 2.0) * warp * 1.3;
+    pos.y += cos(viewAng * 3.0) * warp * 0.7;
+    pos.y += (hash(radius + angle) - 0.5) * 0.4;
+    
+    // Colores ultra brillantes
+    vec3 colCenter = vec3(2.5, 1.8, 1.2);
+    vec3 colMid = vec3(1.8, 0.9, 0.3);
+    vec3 colOuter = vec3(0.6, 0.3, 0.8);
+    if (aZone < 0.5) vColor = mix(colCenter, colMid, (radius - 6.0) / 12.0);
+    else if (aZone < 1.5) vColor = mix(colMid, colOuter, (radius - 18.0) / 20.0);
+    else vColor = colOuter * (1.1 + sin(radius * 0.5) * 0.2);
+    
+    vAlpha = (1.0 - smoothstep(5.0, 60.0, radius)) * (0.8 + sin(angle * 12.0 + uTime * 5.0) * 0.5);
+    
+    vec4 mvPos = modelViewMatrix * vec4(pos, 1.0);
+    float pointSize = (4.0 + hash(angle) * 4.5) * (450.0 / -mvPos.z);
+    gl_PointSize = pointSize;
+    gl_Position = projectionMatrix * mvPos;
+  }
+`;
+
+const fragmentShaderDisk = `
+  varying vec3 vColor;
+  varying float vAlpha;
+  void main() {
+    vec2 coord = gl_PointCoord;
+    float d = length(coord - 0.5);
+    if (d > 0.5) discard;
+    float glow = pow(1.0 - d * 1.5, 2.0);
+    float finalAlpha = vAlpha * glow * 1.2;
+    vec3 finalColor = vColor + vec3(1.0, 0.5, 0.2) * glow;
+    gl_FragColor = vec4(finalColor, finalAlpha);
+  }
+`;
+
+// --- SHADER ANILLO DE FOTONES (líneas naranjas giratorias) ---
+const vertexPhotonRing = `
+  uniform float uTime;
+  uniform float uMass;
+  attribute float aAngle;
+  varying float vBrightness;
+  
+  void main() {
+    float radius = 7.2 + sin(uTime * 15.0) * 0.1;
+    float angle = aAngle + uTime * 12.0;
+    vec3 pos = vec3(cos(angle) * radius, sin(angle * 2.0) * 0.3, sin(angle) * radius);
+    
+    // Pequeña distorsión para simular lente
+    pos.y += sin(angle * 4.0 + uTime * 20.0) * 0.1;
+    
+    vBrightness = 0.8 + sin(angle * 8.0 - uTime * 30.0) * 0.4;
+    
+    vec4 mvPos = modelViewMatrix * vec4(pos, 1.0);
+    gl_PointSize = (3.0 + sin(angle * 10.0) * 2.0) * (400.0 / -mvPos.z);
+    gl_Position = projectionMatrix * mvPos;
+  }
+`;
+
+const fragmentPhotonRing = `
+  varying float vBrightness;
+  void main() {
+    vec2 coord = gl_PointCoord;
+    float d = length(coord - 0.5);
+    if (d > 0.5) discard;
+    float glow = exp(-d * 3.0);
+    vec3 color = vec3(1.0, 0.5 + vBrightness * 0.3, 0.1) * (0.8 + vBrightness);
+    gl_FragColor = vec4(color, glow * 0.9);
+  }
+`;
+
+// --- SHADER ESTRELLAS CON LENTE ---
+const vertexShaderStars = `
+  uniform vec3 uBlackHolePos;
+  uniform float uMass;
+  void main() {
+    vec3 pos = position;
+    vec3 dir = pos - uBlackHolePos;
+    float dist = length(dir);
+    if(dist > 5.0) {
+      float warpForce = (uMass * 150.0) / (dist * dist);
+      pos -= normalize(dir) * warpForce;
+    }
+    vec4 mvPosition = modelViewMatrix * vec4(pos, 1.0);
+    gl_PointSize = max(0.6, 250.0 / -mvPosition.z);
+    gl_Position = projectionMatrix * mvPosition;
+  }
+`;
+
+const fragmentShaderStars = `
+  void main() {
+    vec2 coord = gl_PointCoord - vec2(0.5);
+    if(length(coord) > 0.5) discard;
+    gl_FragColor = vec4(1.0, 1.0, 1.0, 0.8);
+  }
+`;
+
+function createBlackHole() {
+  blackHoleGroup = new THREE.Group();
+  scene.add(blackHoleGroup);
+  
+  const coreGeo = new THREE.SphereGeometry(7.0, 128, 128);
+  const coreMat = new THREE.MeshStandardMaterial({ color: 0x000000, emissive: 0x000000, roughness: 1.0, metalness: 0.0 });
+  blackHoleCore = new THREE.Mesh(coreGeo, coreMat);
+  blackHoleGroup.add(blackHoleCore);
+  
+  const haloGeo = new THREE.SphereGeometry(7.6, 64, 64);
+  const haloMat = new THREE.MeshBasicMaterial({ color: 0xffaa66, transparent: true, opacity: 0.12, blending: THREE.AdditiveBlending, side: THREE.BackSide });
+  const halo = new THREE.Mesh(haloGeo, haloMat);
+  blackHoleGroup.add(halo);
+}
+
+// Disco de acreción principal
+function createAccretionDisk() {
+  const count = 2400000;
+  const geometry = new THREE.BufferGeometry();
+  const radii = new Float32Array(count);
+  const angles = new Float32Array(count);
+  const zones = new Float32Array(count);
+  const speeds = new Float32Array(count);
+  
+  for (let i = 0; i < count; i++) {
+    let r;
+    const rand = Math.random();
+    if (rand < 0.4) r = 6.5 + Math.random() * 11;
+    else if (rand < 0.7) r = 17.5 + Math.random() * 20;
+    else r = 37.5 + Math.random() * 35;
+    radii[i] = r;
+    angles[i] = Math.random() * Math.PI * 2;
+    zones[i] = (r < 17) ? 0 : (r < 37) ? 1 : 2;
+    speeds[i] = 0.7 + Math.random() * 0.8;
+  }
+  
+  geometry.setAttribute('aRadius', new THREE.BufferAttribute(radii, 1));
+  geometry.setAttribute('aAngle', new THREE.BufferAttribute(angles, 1));
+  geometry.setAttribute('aZone', new THREE.BufferAttribute(zones, 1));
+  geometry.setAttribute('aSpeed', new THREE.BufferAttribute(speeds, 1));
+  
+  const material = new THREE.ShaderMaterial({
+    uniforms: {
+      uTime: { value: 0 },
+      uMass: { value: currentMass },
+      uNoise: { value: 3.5 }
+    },
+    vertexShader: vertexShaderDisk,
+    fragmentShader: fragmentShaderDisk,
+    transparent: true,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false
+  });
+  
+  accretionDisk = new THREE.Points(geometry, material);
+  blackHoleGroup.add(accretionDisk);
+}
+
+// Anillo de fotones (líneas naranjas giratorias)
+function createPhotonRing() {
+  const count = 8000;
+  const geometry = new THREE.BufferGeometry();
+  const angles = new Float32Array(count);
+  for (let i = 0; i < count; i++) {
+    angles[i] = (i / count) * Math.PI * 2;
+  }
+  geometry.setAttribute('aAngle', new THREE.BufferAttribute(angles, 1));
+  
+  const material = new THREE.ShaderMaterial({
+    uniforms: {
+      uTime: { value: 0 },
+      uMass: { value: currentMass }
+    },
+    vertexShader: vertexPhotonRing,
+    fragmentShader: fragmentPhotonRing,
+    transparent: true,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false
+  });
+  
+  photonRingPoints = new THREE.Points(geometry, material);
+  blackHoleGroup.add(photonRingPoints);
+}
+
+// Destellos de luz periódicos (dilatación)
+function startLightFlashes() {
+  flashInterval = setInterval(() => {
+    // Aumentar bloom intensamente y luego volver gradualmente
+    bloomPass.strength = originalBloomStrength * 2.5;
+    // Crear un plano de flash visual (opcional)
+    const flashMat = new THREE.MeshBasicMaterial({ color: 0xffaa66, transparent: true, opacity: 0.4, blending: THREE.AdditiveBlending });
+    const flashPlane = new THREE.Mesh(new THREE.PlaneGeometry(100, 100), flashMat);
+    flashPlane.position.z = -20;
+    flashPlane.lookAt(camera.position);
+    scene.add(flashPlane);
+    
+    setTimeout(() => {
+      bloomPass.strength = originalBloomStrength;
+      scene.remove(flashPlane);
+    }, 200);
+    
+    // Segundo pulso más suave
+    setTimeout(() => {
+      bloomPass.strength = originalBloomStrength * 1.6;
+      setTimeout(() => { bloomPass.strength = originalBloomStrength; }, 100);
+    }, 80);
+  }, 8000); // cada 8 segundos
+}
+
+// --- Cuadrícula con pozo y ondas ---
+function createGravityGrid() {
+  const size = 110;
+  const divisions = 100;
+  const geometry = new THREE.PlaneGeometry(size, size, divisions, divisions);
+  geometry.rotateX(-Math.PI / 2);
+  const positions = geometry.attributes.position.array;
+  const origX = new Float32Array(positions.length / 3);
+  const origZ = new Float32Array(positions.length / 3);
+  for (let i = 0; i < positions.length / 3; i++) {
+    origX[i] = positions[i*3];
+    origZ[i] = positions[i*3+2];
+  }
+  const wireframeGeo = new THREE.WireframeGeometry(geometry);
+  const gridMat = new THREE.LineBasicMaterial({ color: 0x44aaff, transparent: true, opacity: 0.5 });
+  gravityGrid = new THREE.LineSegments(wireframeGeo, gridMat);
+  gravityGrid.position.y = -12;
+  scene.add(gravityGrid);
+  gravityGrid.userData = { origX, origZ, divisions, size };
+}
+
+function updateGrid() {
+  if (!gravityGrid) return;
+  const bhPos = blackHoleGroup.position;
+  const mass = currentMass;
+  const time = clock.getElapsedTime();
+  const origX = gravityGrid.userData.origX;
+  const origZ = gravityGrid.userData.origZ;
+  const divisions = gravityGrid.userData.divisions;
+  
+  const newGeo = new THREE.PlaneGeometry(110, 110, divisions, divisions);
+  newGeo.rotateX(-Math.PI / 2);
+  const newPositions = newGeo.attributes.position.array;
+  
+  for (let i = 0; i < origX.length; i++) {
+    const x = origX[i];
+    const z = origZ[i];
+    const dx = x - bhPos.x;
+    const dz = z - bhPos.z;
+    const dist = Math.sqrt(dx*dx + dz*dz);
+    let y = - (mass * 14.0) / (Math.max(dist, 1.4) + 0.8);
+    y += Math.sin(dist * 1.6 - time * 2.2) * 0.25 * mass;
+    const angle = Math.atan2(dz, dx);
+    y += Math.cos(angle * 4.0 + time * 1.5) * 0.15;
+    y += Math.sin(angle * 7.0 - dist * 0.8) * 0.12;
+    y = Math.max(-42.0, Math.min(2.0, y));
+    newPositions[i*3 + 1] = y;
+    newPositions[i*3] = x;
+    newPositions[i*3+2] = z;
+  }
+  newGeo.attributes.position.needsUpdate = true;
+  const newWireframe = new THREE.WireframeGeometry(newGeo);
+  gravityGrid.geometry.dispose();
+  gravityGrid.geometry = newWireframe;
+  
+  const posCount = newWireframe.attributes.position.count;
+  const colors = [];
+  for (let i = 0; i < posCount; i++) {
+    const yVal = newWireframe.attributes.position.getY(i);
+    const intensity = Math.min(1.0, Math.abs(yVal) / 12.0);
+    colors.push(0.2 + intensity * 0.8, 0.3 + intensity * 0.5, 0.9 - intensity * 0.3);
+  }
+  newWireframe.setAttribute('color', new THREE.BufferAttribute(new Float32Array(colors), 3));
+  gravityGrid.material.vertexColors = true;
+}
+
+function createStarfield() {
+  const starCount = 22000;
+  const starGeo = new THREE.BufferGeometry();
+  const positions = new Float32Array(starCount * 3);
+  for (let i = 0; i < starCount; i++) {
+    const radius = 280 + Math.random() * 500;
+    const theta = Math.random() * Math.PI * 2;
+    const phi = Math.acos(2 * Math.random() - 1);
+    positions[i*3] = radius * Math.sin(phi) * Math.cos(theta);
+    positions[i*3+1] = radius * Math.sin(phi) * Math.sin(theta);
+    positions[i*3+2] = radius * Math.cos(phi);
+  }
+  starGeo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+  const starMat = new THREE.ShaderMaterial({
+    uniforms: { uBlackHolePos: { value: new THREE.Vector3(0,0,0) }, uMass: { value: currentMass } },
+    vertexShader: vertexShaderStars,
+    fragmentShader: fragmentShaderStars,
+    transparent: true,
+    blending: THREE.AdditiveBlending
+  });
+  starField = new THREE.Points(starGeo, starMat);
+  scene.add(starField);
+}
+
+// --- Planetas con espiral logarítmica áurea, más vueltas y deformación fluida ---
+function addRandomPlanet() {
+  const colorsList = [0x3388ff, 0xff5533, 0xaaff77, 0xddaa55, 0xbb88ff];
+  const size = 0.8 + Math.random() * 1.2;
+  const color = colorsList[Math.floor(Math.random() * colorsList.length)];
+  const geometry = new THREE.SphereGeometry(size, 48, 48);
+  const material = new THREE.MeshStandardMaterial({ color: color, roughness: 0.5, emissive: color, emissiveIntensity: 0.05 });
+  const planet = new THREE.Mesh(geometry, material);
+  
+  const orbitRadius = 25 + Math.random() * 20;
+  const orbitSpeed = 0.002 + Math.random() * 0.003;
+  const startAngle = Math.random() * Math.PI * 2;
+  planet.position.set(
+    Math.cos(startAngle) * orbitRadius,
+    (Math.random() - 0.5) * 3,
+    Math.sin(startAngle) * orbitRadius
+  );
+  
+  planet.userData = {
+    size,
+    orbitRadius,
+    orbitSpeed,
+    angle: startAngle,
+    isFalling: false,
+    fallProgress: 0,
+    baseColor: new THREE.Color(color),
+    name: `Planeta ${++planetCounter}`
+  };
+  scene.add(planet);
+  planets.push(planet);
+  updateStatus();
+}
+
+function updateStatus() {
+  const active = planets.filter(p => !p.userData.isFalling).length;
+  document.getElementById('statusMsg').innerHTML = `🌀 ${active} planetas en órbita | Anillo de fotones activo`;
+}
+
+function checkCollisions() {
+  for (let i = 0; i < planets.length; i++) {
+    for (let j = i+1; j < planets.length; j++) {
+      const p1 = planets[i];
+      const p2 = planets[j];
+      if (p1.userData.isFalling && p2.userData.isFalling) continue;
+      const dist = p1.position.distanceTo(p2.position);
+      const threshold = (p1.userData.size + p2.userData.size) * 0.8;
+      if (dist < threshold) {
+        if (!p1.userData.isFalling) {
+          p1.userData.isFalling = true;
+          p1.userData.fallProgress = 0;
+        }
+        if (!p2.userData.isFalling) {
+          p2.userData.isFalling = true;
+          p2.userData.fallProgress = 0;
+        }
+        document.getElementById('statusMsg').innerHTML = `💥 Colisión! Ambos caen en espiral áurea`;
+        setTimeout(() => updateStatus(), 2000);
+      }
+    }
+  }
+}
+
+function applyGravitationalDeformation(planet, bhPos) {
+  if (planet.userData.isFalling) return;
+  const dirToBH = new THREE.Vector3().subVectors(bhPos, planet.position).normalize();
+  const distance = planet.position.distanceTo(bhPos);
+  const strength = Math.min(1.0, 30.0 / Math.max(distance, 5.0));
+  const stretch = 1 + strength * 1.5;
+  const squash = 1 / (1 + strength * 0.8);
+  planet.lookAt(bhPos);
+  planet.scale.set(squash, squash, stretch);
+}
+
+function createDebris(pos, color) {
+  const debrisGeo = new THREE.BufferGeometry();
+  const debrisPos = [];
+  for (let d = 0; d < 10; d++) {
+    debrisPos.push(pos.x + (Math.random() - 0.5)*2, pos.y + (Math.random() - 0.5)*2, pos.z + (Math.random() - 0.5)*2);
+  }
+  debrisGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(debrisPos), 3));
+  const debrisMat = new THREE.PointsMaterial({ color: color, size: 0.25, blending: THREE.AdditiveBlending });
+  const cloud = new THREE.Points(debrisGeo, debrisMat);
+  scene.add(cloud);
+  setTimeout(() => scene.remove(cloud), 500);
+}
+
+function updatePlanets(delta) {
+  const bhPos = blackHoleGroup.position;
+  const horizon = 7.5;
+  
+  for (let i = 0; i < planets.length; i++) {
+    const p = planets[i];
+    if (!p.userData.isFalling) {
+      applyGravitationalDeformation(p, bhPos);
+      p.userData.orbitRadius -= delta * 1.2;
+      p.userData.orbitSpeed += delta * 0.0003;
+      p.userData.angle += p.userData.orbitSpeed * delta * 50;
+      const rad = Math.max(p.userData.orbitRadius, 0.5);
+      p.position.set(
+        Math.cos(p.userData.angle) * rad,
+        p.position.y * 0.98,
+        Math.sin(p.userData.angle) * rad
+      );
+      if (p.userData.orbitRadius < horizon + 12) {
+        p.userData.isFalling = true;
+        p.userData.fallProgress = 0;
+        document.getElementById('statusMsg').innerHTML = `⚠️ ${p.userData.name} en espiral logarítmica ⚠️`;
+      }
+    } else {
+      // Espiral logarítmica áurea con muchas vueltas y movimiento fluido
+      p.userData.fallProgress += delta * 0.35;  // velocidad de caída para dar muchas vueltas
+      let t = p.userData.fallProgress;
+      if (t >= 1.0) {
+        scene.remove(p);
+        planets.splice(i, 1);
+        document.getElementById('statusMsg').innerHTML = `💥 Materia absorbida por la singularidad.`;
+        setTimeout(() => updateStatus(), 2000);
+        i--;
+        continue;
+      }
+      
+      // Parámetros de la espiral logarítmica (más vueltas: angularSpeed alto)
+      const k = 3.5;               // tasa de encogimiento radial
+      const angularSpeed = 18.0;   // número de vueltas (mayor = más espiral)
+      // Radio: exponencial decreciente
+      const radius = p.userData.orbitRadius * Math.exp(-k * t);
+      // Ángulo: crecimiento logarítmico + offset inicial
+      const angleSpiral = p.userData.angle + angularSpeed * Math.log(1 + 5 * t);
+      
+      // Posición en espiral suave, con oscilación en Y para dar volumen
+      const x = Math.cos(angleSpiral) * Math.max(radius, 0.2);
+      const z = Math.sin(angleSpiral) * Math.max(radius, 0.2);
+      const y = (Math.sin(angleSpiral * 3) * (1 - t) * 2.0) + (Math.cos(angleSpiral * 2) * t * 1.5);
+      p.position.set(x, y, z);
+      
+      // Orientación: mirar hacia la dirección tangente de la espiral (para que no se vea tieso)
+      const tangent = new THREE.Vector3(-Math.sin(angleSpiral), 0, Math.cos(angleSpiral)).normalize();
+      p.lookAt(p.position.clone().add(tangent));
+      
+      // Deformación de espaguetización: estiramiento en el eje Z local (hacia la tangente)
+      const stretch = 1 + t * 95;    // estiramiento extremo progresivo
+      const squash = 1 / (1 + t * 28);
+      p.scale.set(squash, squash, stretch);
+      
+      // Calentamiento térmico: color desde el original hasta blanco incandescente
+      const heatColor = new THREE.Color().setHSL(0.05 + t * 0.12, 1.0, 0.5 + t * 0.7);
+      p.material.color.lerp(heatColor, t);
+      p.material.emissiveIntensity = t * 28;
+      
+      // Partículas de desgarro más frecuentes en la fase final
+      if (Math.random() < 0.5) createDebris(p.position, heatColor);
+    }
+  }
+  checkCollisions();
+}
+
+// --- UI Eventos ---
+document.getElementById('mass').addEventListener('input', (e) => {
+  currentMass = parseFloat(e.target.value);
+  if (accretionDisk) accretionDisk.material.uniforms.uMass.value = currentMass;
+  if (photonRingPoints) photonRingPoints.material.uniforms.uMass.value = currentMass;
+  if (starField) starField.material.uniforms.uMass.value = currentMass;
+  blackHoleCore.scale.setScalar(1 + (currentMass - 4.5) * 0.08);
+});
+document.getElementById('brightness').addEventListener('input', (e) => {
+  const val = parseFloat(e.target.value);
+  originalBloomStrength = val;
+  bloomPass.strength = val;
+  if (accretionDisk) accretionDisk.material.uniforms.uNoise.value = val * 0.9;
+});
+document.getElementById('gridVis').addEventListener('input', (e) => {
+  if (gravityGrid) gravityGrid.material.opacity = parseFloat(e.target.value);
+});
+document.getElementById('addPlanet').addEventListener('click', () => addRandomPlanet());
+document.getElementById('travelToggle').addEventListener('change', (e) => {
+  isTraveling = e.target.checked;
+});
+
+// Panel info
+document.getElementById('closeInfoBtn').addEventListener('click', () => {
+  document.getElementById('info-panel').style.transform = 'translateX(-350px)';
+  document.getElementById('info-panel').style.opacity = '0';
+  setTimeout(() => document.getElementById('showInfoBtn').style.display = 'block', 300);
+});
+document.getElementById('showInfoBtn').addEventListener('click', () => {
+  document.getElementById('showInfoBtn').style.display = 'none';
+  document.getElementById('info-panel').style.transform = 'translateX(0)';
+  document.getElementById('info-panel').style.opacity = '1';
+});
+
+// Luces
+const ambientLight = new THREE.AmbientLight(0x111122);
+scene.add(ambientLight);
+const centerLight = new THREE.PointLight(0xffaa66, 1.5, 100);
+scene.add(centerLight);
+
+// Inicialización
+function init() {
+  createBlackHole();
+  createAccretionDisk();
+  createPhotonRing();
+  createGravityGrid();
+  createStarfield();
+  startLightFlashes();
+  setTimeout(() => { addRandomPlanet(); addRandomPlanet(); addRandomPlanet(); }, 500);
+  animate();
+}
+
+function animate() {
+  const delta = Math.min(clock.getDelta(), 0.033);
+  const elapsed = clock.getElapsedTime();
+  
+  if (accretionDisk) accretionDisk.material.uniforms.uTime.value = elapsed;
+  if (photonRingPoints) photonRingPoints.material.uniforms.uTime.value = elapsed;
+  if (isTraveling && starField) {
+    starField.rotation.y += delta * 0.018;
+    starField.rotation.x += delta * 0.004;
+  }
+  if (starField) starField.material.uniforms.uBlackHolePos.value.copy(blackHoleGroup.position);
+  
+  updateGrid();
+  updatePlanets(delta);
+  
+  controls.update();
+  composer.render();
+  requestAnimationFrame(animate);
+}
+
+window.launch = () => {
+  const startDiv = document.getElementById('startScreen');
+  if (startDiv) {
+    startDiv.style.opacity = '0';
+    setTimeout(() => { startDiv.style.display = 'none'; init(); }, 800);
+  } else init();
+};
+
+if (!document.getElementById('startScreen')) init();
+</script>
+
+<div id="startScreen" style="position:fixed; inset:0; background:#000; z-index:1000; display:flex; align-items:center; justify-content:center; flex-direction:column; transition:opacity 1s; font-family:sans-serif;">
+  <h1 style="color:#ffaa66; font-size:4rem; letter-spacing:15px; margin-bottom: 20px; text-shadow: 0 0 40px #ff6b35;">GARGANTUA</h1>
+  <p style="color:#aaa; letter-spacing: 2px; margin-bottom: 40px;">ANILLO DE FOTONES • ESPIRAL ÁUREA</p>
+  <button onclick="launch()" style="background:linear-gradient(135deg, #ff6b35, #ff8844); border:none; padding:15px 40px; font-size:1.2rem; cursor:pointer; border-radius:30px; font-weight: bold; box-shadow: 0 0 25px rgba(255,107,53,0.5); transition: 0.3s; color:#000;">ENTRAR AL SISTEMA</button>
+</div>
+</body>
+</html>
